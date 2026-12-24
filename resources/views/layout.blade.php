@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
     <script src="{{ asset('js/portfolio.js') }}" defer></script>
+    @vite(['resources/js/app.js'])
 </head>
 <body>
     @yield('body')

@@ -71,68 +71,139 @@
         </div>
     </div>
 
-    <div class="home-ui-scale">
-        {{-- Floating Liquid Glass Navbar --}}
-        <header class="navbar-root">
-            <div class="glass-surface glass-surface--fallback navbar-container">
+    {{-- Floating Liquid Glass Pill Navbar (outside .home-ui-scale so fixed + SVG filter align cleanly) --}}
+    <header class="navbar-root">
+        <div class="glass-surface glass-surface--fallback navbar-container"
+             data-glass-filter="glass-filter-nav"
+             data-glass-radius="999"
+             data-glass-border="0.07"
+             data-glass-brightness="50"
+             data-glass-opacity="0.93"
+             data-glass-blur="14"
+             data-glass-displace="0.25"
+             data-glass-distortion="-70"
+             data-glass-green-offset="4"
+             data-glass-blue-offset="8"
+             style="--filter-id: url(#glass-filter-nav); --glass-frost: 0.08; --glass-saturation: 1;">
+            <svg class="glass-surface__filter" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <filter id="glass-filter-nav" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+                        <feImage class="glass-filter-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+                        <feDisplacementMap class="glass-disp-r" in="SourceGraphic" in2="map" scale="-70" xChannelSelector="R" yChannelSelector="G" result="dispRed"/>
+                        <feColorMatrix in="dispRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+                        <feDisplacementMap class="glass-disp-g" in="SourceGraphic" in2="map" scale="-66" xChannelSelector="R" yChannelSelector="G" result="dispGreen"/>
+                        <feColorMatrix in="dispGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+                        <feDisplacementMap class="glass-disp-b" in="SourceGraphic" in2="map" scale="-62" xChannelSelector="R" yChannelSelector="G" result="dispBlue"/>
+                        <feColorMatrix in="dispBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+                        <feBlend in="red" in2="green" mode="screen" result="rg"/>
+                        <feBlend in="rg" in2="blue" mode="screen" result="output"/>
+                        <feGaussianBlur class="glass-disp-blur" in="output" stdDeviation="0.25"/>
+                    </filter>
+                </defs>
+            </svg>
+            <span class="glass-surface__sheen" aria-hidden="true"></span>
+            <span class="glass-surface__rim" aria-hidden="true"></span>
+            <div class="glass-surface__content">
+                <nav class="navbar-links" aria-label="Primary Navigation">
+                    @foreach (['Home' => '#Home', 'About' => '#About', 'Portfolio' => '#Portofolio', 'Contact' => '#Contact'] as $label => $href)
+                        @php $targetId = ltrim($href, '#'); @endphp
+                        <a href="{{ $href }}" class="navbar-link-item {{ $loop->first ? 'is-active' : '' }}" data-nav-target="{{ $targetId }}">
+                            <span>{{ $label }}</span>
+                            <span class="navbar-active-pill" aria-hidden="true"></span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                <span class="navbar-mobile-brand">{{ $brandName }}</span>
+
+                <div class="navbar-actions">
+                    <span class="navbar-actions-divider" aria-hidden="true"></span>
+                    <button type="button" id="sound-toggle-btn" class="navbar-icon-btn is-active" title="Matikan Suara SFX" aria-label="Toggle Sound" aria-pressed="true">
+                        <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                        <svg class="icon-sound-off" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    </button>
+                    <button type="button" id="navbar-mobile-toggle" class="navbar-mobile-toggle" aria-label="Toggle navigation menu">
+                        <svg class="icon-menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                        <svg class="icon-menu-close" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- Mobile Dropdown Drawer --}}
+        <div id="navbar-mobile-menu" class="navbar-mobile-menu">
+            <div class="glass-surface glass-surface--fallback navbar-mobile-glass"
+                 data-glass-filter="glass-filter-mobile"
+                 data-glass-radius="20"
+                 data-glass-border="0.07"
+                 data-glass-brightness="50"
+                 data-glass-opacity="0.93"
+                 data-glass-blur="14"
+                 data-glass-displace="0.25"
+                 data-glass-distortion="-70"
+                 data-glass-green-offset="4"
+                 data-glass-blue-offset="8"
+                 style="--filter-id: url(#glass-filter-mobile); --glass-frost: 0.08; --glass-saturation: 1;">
+                <svg class="glass-surface__filter" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <filter id="glass-filter-mobile" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+                            <feImage class="glass-filter-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+                            <feDisplacementMap class="glass-disp-r" in="SourceGraphic" in2="map" scale="-70" xChannelSelector="R" yChannelSelector="G" result="dispRed"/>
+                            <feColorMatrix in="dispRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+                            <feDisplacementMap class="glass-disp-g" in="SourceGraphic" in2="map" scale="-66" xChannelSelector="R" yChannelSelector="G" result="dispGreen"/>
+                            <feColorMatrix in="dispGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+                            <feDisplacementMap class="glass-disp-b" in="SourceGraphic" in2="map" scale="-62" xChannelSelector="R" yChannelSelector="G" result="dispBlue"/>
+                            <feColorMatrix in="dispBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+                            <feBlend in="red" in2="green" mode="screen" result="rg"/>
+                            <feBlend in="rg" in2="blue" mode="screen" result="output"/>
+                            <feGaussianBlur class="glass-disp-blur" in="output" stdDeviation="0.25"/>
+                        </filter>
+                    </defs>
+                </svg>
                 <span class="glass-surface__sheen" aria-hidden="true"></span>
                 <span class="glass-surface__rim" aria-hidden="true"></span>
                 <div class="glass-surface__content">
-                    <nav class="navbar-links" aria-label="Primary Navigation">
+                    <div class="navbar-mobile-inner">
                         @foreach (['Home' => '#Home', 'About' => '#About', 'Portfolio' => '#Portofolio', 'Contact' => '#Contact'] as $label => $href)
                             @php $targetId = ltrim($href, '#'); @endphp
-                            <a href="{{ $href }}" class="navbar-link-item {{ $loop->first ? 'is-active' : '' }}" data-nav-target="{{ $targetId }}">
+                            <a href="{{ $href }}" class="navbar-mobile-link {{ $loop->first ? 'is-active' : '' }}" data-nav-target="{{ $targetId }}">
                                 <span>{{ $label }}</span>
-                                <span class="navbar-active-pill" aria-hidden="true"></span>
+                                <span class="navbar-mobile-indicator" aria-hidden="true"></span>
                             </a>
                         @endforeach
-                    </nav>
-
-                    <span class="navbar-mobile-brand">{{ $brandName }}</span>
-
-                    <div class="navbar-actions">
-                        <span class="navbar-actions-divider" aria-hidden="true"></span>
-                        <button type="button" id="sound-toggle-btn" class="navbar-icon-btn is-active" title="Matikan Suara SFX" aria-label="Toggle Sound" aria-pressed="true">
-                            <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                            <svg class="icon-sound-off" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                        </button>
-                        <button type="button" id="navbar-mobile-toggle" class="navbar-mobile-toggle" aria-label="Toggle navigation menu">
-                            <svg class="icon-menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-                            <svg class="icon-menu-close" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Mobile Dropdown Drawer --}}
-            <div id="navbar-mobile-menu" class="navbar-mobile-menu">
-                <div class="glass-surface glass-surface--fallback navbar-mobile-glass">
-                    <span class="glass-surface__sheen" aria-hidden="true"></span>
-                    <span class="glass-surface__rim" aria-hidden="true"></span>
-                    <div class="glass-surface__content">
-                        <div class="navbar-mobile-inner">
-                            @foreach (['Home' => '#Home', 'About' => '#About', 'Portfolio' => '#Portofolio', 'Contact' => '#Contact'] as $label => $href)
-                                @php $targetId = ltrim($href, '#'); @endphp
-                                <a href="{{ $href }}" class="navbar-mobile-link {{ $loop->first ? 'is-active' : '' }}" data-nav-target="{{ $targetId }}">
-                                    <span>{{ $label }}</span>
-                                    <span class="navbar-mobile-indicator" aria-hidden="true"></span>
-                                </a>
-                            @endforeach
-                            <div class="navbar-mobile-footer">
-                                <a href="#Contact" class="navbar-mobile-cta">
-                                    <span>Hubungi Saya</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                                </a>
-                            </div>
+                        <div class="navbar-mobile-footer">
+                            <a href="#Contact" class="navbar-mobile-cta">
+                                <span>Hubungi Saya</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
+    <div class="home-ui-scale">
         <main>
             {{-- 1. HERO SECTION --}}
             <section id="Home" class="hero-root-section">
+                @php
+                    $lanyardPayload = [
+                        'id' => $profile->id ?? 1,
+                        'name' => $profile->name,
+                        'brand' => $brandName,
+                        'headline' => $profile->headline ?: 'Web Developer',
+                        'location' => $profile->location ?: 'Indonesia',
+                        'email' => $profile->email ?: '',
+                        'siteUrl' => url('/'),
+                        'photo' => $profile->photo ? asset('storage/'.$profile->photo) : null,
+                        'initials' => $initials,
+                        'projectsCount' => $projects->count(),
+                    ];
+                @endphp
+                {{-- Full-Hero Interactive 3D Physics Lanyard (React + Three.js + Rapier + MeshLine) --}}
+                <div id="lanyard-react-root" class="lanyard-card-container" aria-label="Interactive 3D Lanyard" data-profile='@json($lanyardPayload)'></div>
+
                 <div class="hero-container-inner">
                     <div class="hero-text-col">
                         <div class="hero-heading-group">
@@ -174,89 +245,6 @@
                         @endif
                     </div>
 
-                    {{-- Interactive 3D Physics Lanyard ID Card --}}
-                    <div class="lanyard-stage-col" aria-label="Interactive 3D Lanyard">
-                        <div style="display:flex;flex-direction:column;align-items:center;">
-                            <div id="lanyard-rig" class="lanyard-rig" title="Tarik untuk mengayun atau klik untuk membalik kartu">
-                                <div class="lanyard-strap">
-                                    <span class="lanyard-strap-badge">{{ mb_substr($initials, 0, 1) }}</span>
-                                    <span class="lanyard-strap-text">{{ $profile->name }}</span>
-                                </div>
-                                <div class="lanyard-clamp"></div>
-                                <div class="lanyard-ring"></div>
-
-                                <div class="lanyard-card-perspective">
-                                    <div id="lanyard-card-3d" class="lanyard-card-3d">
-                                        {{-- Front ID Card --}}
-                                        <div class="lanyard-card-face">
-                                            <div class="lanyard-card-slot"></div>
-                                            <div class="lanyard-card-sheet">
-                                                <div>
-                                                    <div class="lanyard-sheet-top">
-                                                        <span class="lanyard-pill-role">{{ \Illuminate\Support\Str::limit($profile->headline ?: 'DEVELOPER', 18) }}</span>
-                                                        <span class="lanyard-pill-loc">{{ $profile->location ?: $brandName }}</span>
-                                                    </div>
-                                                    <div class="lanyard-big-word">DEVELOPER</div>
-                                                </div>
-
-                                                <div class="lanyard-photo-area">
-                                                    <div class="lanyard-backdrop-box"></div>
-                                                    @if ($profile->photo)
-                                                        <img class="lanyard-portrait-img" src="{{ asset('storage/'.$profile->photo) }}" alt="{{ $profile->name }}">
-                                                    @else
-                                                        <div class="lanyard-portrait-fallback">{{ $initials }}</div>
-                                                    @endif
-                                                    <span class="lanyard-vertical-side">WEB ENGINEER</span>
-                                                    <span class="lanyard-name-plate">{{ $profile->name }}</span>
-                                                </div>
-
-                                                <div class="lanyard-sheet-footer">
-                                                    <strong>PORTFOLIO</strong>
-                                                    <span>Don't repeat<br>yourself</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {{-- Back ID Card --}}
-                                        <div class="lanyard-card-face lanyard-card-back">
-                                            <div class="lanyard-card-slot"></div>
-                                            <div class="lanyard-back-header">
-                                                <span class="lanyard-back-code">DEV PASS // {{ date('Y') }}</span>
-                                                <h3 class="lanyard-back-name">{{ $profile->name }}</h3>
-                                                <p class="lanyard-back-role">{{ $profile->headline ?: 'Web Developer' }}</p>
-                                            </div>
-                                            <div class="lanyard-back-meta">
-                                                <div class="lanyard-back-row">
-                                                    <span>Brand</span>
-                                                    <strong>{{ $brandName }}</strong>
-                                                </div>
-                                                <div class="lanyard-back-row">
-                                                    <span>Domisili</span>
-                                                    <strong>{{ $profile->location ?: 'Indonesia' }}</strong>
-                                                </div>
-                                                <div class="lanyard-back-row">
-                                                    <span>Projects</span>
-                                                    <strong>{{ $projects->count() }} Karya</strong>
-                                                </div>
-                                                <div class="lanyard-back-row">
-                                                    <span>Status</span>
-                                                    <strong style="color:#34d399;">Available</strong>
-                                                </div>
-                                            </div>
-                                            <div class="lanyard-back-footer">
-                                                <span>{{ $profile->email ?: $brandName }}</span>
-                                                <span>ID-{{ str_pad((string) $profile->id, 4, '0', STR_PAD_LEFT) }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <button type="button" id="lanyard-flip-btn" class="lanyard-flip-hint">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                                <span>Tarik atau klik kartu untuk membalik</span>
-                            </button>
-                        </div>
-                    </div>
                 </div>
             </section>
 

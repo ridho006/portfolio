@@ -194,6 +194,71 @@
     initIsobarBackground();
 
     // ------------------------------------------------------------------
+    // 2.5. SVG Displacement Liquid Glass Surface (backdrop-filter + feDisplacementMap)
+    // ------------------------------------------------------------------
+    const initGlassSurfaces = () => {
+        const supportsSvgBackdrop = (filterId) => {
+            const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+            const isFirefox = /Firefox/.test(navigator.userAgent);
+            if (isSafari || isFirefox) return false;
+            const probe = document.createElement('div');
+            probe.style.backdropFilter = `url(#${filterId})`;
+            return probe.style.backdropFilter !== '';
+        };
+
+        document.querySelectorAll('.glass-surface[data-glass-filter]').forEach((surface) => {
+            const filterId = surface.dataset.glassFilter || 'glass-filter-nav';
+            if (!supportsSvgBackdrop(filterId)) return;
+
+            const radius = Number(surface.dataset.glassRadius ?? 999);
+            const borderWidth = Number(surface.dataset.glassBorder ?? 0.07);
+            const brightness = Number(surface.dataset.glassBrightness ?? 50);
+            const opacity = Number(surface.dataset.glassOpacity ?? 0.93);
+            const blur = Number(surface.dataset.glassBlur ?? 14);
+            const displace = Number(surface.dataset.glassDisplace ?? 0.25);
+            const distortionScale = Number(surface.dataset.glassDistortion ?? -70);
+            const greenOffset = Number(surface.dataset.glassGreenOffset ?? 4);
+            const blueOffset = Number(surface.dataset.glassBlueOffset ?? 8);
+
+            const feImage = surface.querySelector('.glass-filter-map');
+            const dispR = surface.querySelector('.glass-disp-r');
+            const dispG = surface.querySelector('.glass-disp-g');
+            const dispB = surface.querySelector('.glass-disp-b');
+            const dispBlur = surface.querySelector('.glass-disp-blur');
+            if (!feImage) return;
+
+            surface.classList.remove('glass-surface--fallback');
+            surface.classList.add('glass-surface--svg');
+
+            if (dispR) dispR.setAttribute('scale', String(distortionScale));
+            if (dispG) dispG.setAttribute('scale', String(distortionScale + greenOffset));
+            if (dispB) dispB.setAttribute('scale', String(distortionScale + blueOffset));
+            if (dispBlur) dispBlur.setAttribute('stdDeviation', String(displace));
+
+            const updateDisplacementMap = () => {
+                const rect = surface.getBoundingClientRect();
+                const w = Math.max(40, Math.round(rect.width || surface.offsetWidth || 400));
+                const h = Math.max(24, Math.round(rect.height || surface.offsetHeight || 64));
+                const edge = borderWidth * 0.5 * Math.min(w, h);
+                const innerW = Math.max(1, w - edge * 2);
+                const innerH = Math.max(1, h - edge * 2);
+                const rx = Math.min(radius, h / 2);
+
+                const mapSvg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${filterId}-r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient><linearGradient id="${filterId}-b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient><filter id="${filterId}-soft" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><rect x="0" y="0" width="${w}" height="${h}" fill="black"/><rect x="0" y="0" width="${w}" height="${h}" rx="${rx}" fill="url(#${filterId}-r)"/><rect x="0" y="0" width="${w}" height="${h}" rx="${rx}" fill="url(#${filterId}-b)" style="mix-blend-mode:difference"/><rect x="${edge}" y="${edge}" width="${innerW}" height="${innerH}" rx="${rx}" fill="hsl(0 0% ${brightness}% / ${opacity})" filter="url(#${filterId}-soft)"/></svg>`;
+                feImage.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(mapSvg)}`);
+            };
+
+            updateDisplacementMap();
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(updateDisplacementMap);
+                ro.observe(surface);
+            }
+            window.addEventListener('resize', updateDisplacementMap);
+        });
+    };
+    initGlassSurfaces();
+
+    // ------------------------------------------------------------------
     // 3. Web Audio Click SFX + Navbar Toggle + Scroll Active Spy
     // ------------------------------------------------------------------
     let audioCtx = null;
@@ -273,9 +338,13 @@
         });
     }
 
-    // Active section scroll spy
+    // Active section scroll spy + navbar scrolled state
+    const navbarRoot = document.querySelector('.navbar-root');
     const sections = ['Home', 'About', 'Portofolio', 'Contact'];
     const updateActiveNav = () => {
+        if (navbarRoot) {
+            navbarRoot.classList.toggle('navbar-scrolled', window.scrollY > 40);
+        }
         const threshold = window.innerHeight * 0.38;
         let current = sections[0];
         sections.forEach((id) => {
@@ -336,96 +405,7 @@
     }
 
     // ------------------------------------------------------------------
-    // 5. Interactive 3D Physics Draggable & Flippable Lanyard Card
-    // ------------------------------------------------------------------
-    const rig = document.getElementById('lanyard-rig');
-    const card3d = document.getElementById('lanyard-card-3d');
-    const flipBtn = document.getElementById('lanyard-flip-btn');
-    if (rig && card3d) {
-        let angleZ = 0;
-        let velZ = 0;
-        let dragX = 0;
-        let dragY = 0;
-        let velX = 0;
-        let velY = 0;
-        let dragging = false;
-        let moved = false;
-        let startX = 0;
-        let startY = 0;
-        let flipped = false;
-
-        rig.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('#lanyard-flip-btn')) return;
-            dragging = true;
-            moved = false;
-            startX = e.clientX - dragX;
-            startY = e.clientY - dragY;
-            rig.setPointerCapture(e.pointerId);
-        });
-
-        window.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const nx = e.clientX - startX;
-            const ny = e.clientY - startY;
-            if (Math.hypot(nx - dragX, ny - dragY) > 3) moved = true;
-            velX = nx - dragX;
-            velY = ny - dragY;
-            dragX = Math.max(-95, Math.min(95, nx));
-            dragY = Math.max(-40, Math.min(60, ny));
-            angleZ = Math.max(-24, Math.min(24, dragX * 0.25));
-        });
-
-        const release = () => {
-            if (!dragging) return;
-            dragging = false;
-            velZ = velX * 0.35;
-        };
-        window.addEventListener('pointerup', release);
-        window.addEventListener('pointercancel', release);
-
-        const toggleFlip = () => {
-            flipped = !flipped;
-            card3d.classList.toggle('is-flipped', flipped);
-        };
-
-        rig.addEventListener('click', (e) => {
-            if (moved || e.target.closest('#lanyard-flip-btn')) return;
-            toggleFlip();
-        });
-        if (flipBtn) {
-            flipBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleFlip();
-            });
-        }
-
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let tick = 0;
-        const stepPhysics = () => {
-            tick += 0.025;
-            if (!dragging) {
-                const breeze = reduced ? 0 : Math.sin(tick) * 2.2;
-                const forceZ = (breeze - angleZ) * 0.045;
-                velZ = (velZ + forceZ) * 0.92;
-                angleZ += velZ;
-
-                const fx = -dragX * 0.1;
-                const fy = -dragY * 0.1;
-                velX = (velX + fx) * 0.85;
-                velY = (velY + fy) * 0.85;
-                dragX += velX;
-                dragY += velY;
-            }
-            const tiltY = dragX * 0.18;
-            const tiltX = -dragY * 0.14;
-            rig.style.transform = `translate3d(${dragX.toFixed(2)}px, ${dragY.toFixed(2)}px, 0) rotateZ(${angleZ.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
-            requestAnimationFrame(stepPhysics);
-        };
-        requestAnimationFrame(stepPhysics);
-    }
-
-    // ------------------------------------------------------------------
-    // 6. Interactive Glass Folders (Stats)
+    // 5. Interactive Glass Folders (Stats) — (3D Lanyard handled by React + Rapier)
     // ------------------------------------------------------------------
     document.querySelectorAll('.gf-root').forEach((folder) => {
         const hitBtn = folder.querySelector('.gf-hit');
