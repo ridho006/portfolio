@@ -76,7 +76,7 @@ class PortfolioController extends Controller
 
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $avatarPath = $request->file('avatar')->store('avatars', (string) config('filesystems.uploads_disk', 'public'));
         }
 
         Comment::create([

@@ -59,7 +59,7 @@ class AdminController extends Controller
     {
         abort_unless($item->type === $type, 404);
         if ($item->file) {
-            Storage::disk('public')->delete($item->file);
+            Storage::disk($this->uploadsDisk())->delete($item->file);
         }
         $item->delete();
 
@@ -128,7 +128,7 @@ class AdminController extends Controller
     public function destroyComment(Comment $comment): RedirectResponse
     {
         if ($comment->avatar) {
-            Storage::disk('public')->delete($comment->avatar);
+            Storage::disk($this->uploadsDisk())->delete($comment->avatar);
         }
         $comment->delete();
 
@@ -167,12 +167,17 @@ class AdminController extends Controller
         $valid = isset($data[$key]);
         unset($data[$key]);
         if ($valid) {
-            $data[$key] = $request->file($key)->store('uploads', 'public');
+            $data[$key] = $request->file($key)->store('uploads', $this->uploadsDisk());
             if ($old) {
-                Storage::disk('public')->delete($old);
+                Storage::disk($this->uploadsDisk())->delete($old);
             }
         }
 
         return $data;
+    }
+
+    private function uploadsDisk(): string
+    {
+        return (string) config('filesystems.uploads_disk', 'public');
     }
 }

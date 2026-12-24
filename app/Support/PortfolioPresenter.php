@@ -5,10 +5,20 @@ namespace App\Support;
 use App\Models\Item;
 use App\Models\Profile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PortfolioPresenter
 {
+    public static function uploadUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        return Storage::disk((string) config('filesystems.uploads_disk', 'public'))->url($path);
+    }
+
     /**
      * Resolve SVG icon URL (data URI) and light-invert flag for a technology name.
      *

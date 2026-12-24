@@ -196,7 +196,7 @@
                         'location' => $profile->location ?: 'Indonesia',
                         'email' => $profile->email ?: '',
                         'siteUrl' => url('/'),
-                        'photo' => $profile->photo ? asset('storage/'.$profile->photo) : null,
+                        'photo' => PortfolioPresenter::uploadUrl($profile->photo),
                         'initials' => $initials,
                         'projectsCount' => $projects->count(),
                     ];
@@ -270,7 +270,7 @@
                         <div class="about-portrait-glow" aria-hidden="true"></div>
                         <div class="about-portrait">
                             @if ($profile->photo)
-                                <img class="about-person-image" src="{{ asset('storage/'.$profile->photo) }}" alt="{{ $profile->name }}" loading="lazy">
+                                <img class="about-person-image" src="{{ PortfolioPresenter::uploadUrl($profile->photo) }}" alt="{{ $profile->name }}" loading="lazy">
                             @else
                                 <div class="about-person-fallback">{{ $initials }}</div>
                             @endif
@@ -318,7 +318,7 @@
                                 <article class="experience-card">
                                     <div class="experience-logo">
                                         @if ($edu->file)
-                                            <img src="{{ asset('storage/'.$edu->file) }}" alt="{{ $edu->title }}" loading="lazy">
+                                            <img src="{{ PortfolioPresenter::uploadUrl($edu->file) }}" alt="{{ $edu->title }}" loading="lazy">
                                         @else
                                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                                         @endif
@@ -349,7 +349,7 @@
                                 <article class="experience-card">
                                     <div class="experience-logo">
                                         @if ($exp->file)
-                                            <img src="{{ asset('storage/'.$exp->file) }}" alt="{{ $exp->title }}" loading="lazy">
+                                            <img src="{{ PortfolioPresenter::uploadUrl($exp->file) }}" alt="{{ $exp->title }}" loading="lazy">
                                         @else
                                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                                         @endif
@@ -416,7 +416,7 @@
                                             <button type="button" class="gf-sheet" data-folder-action="goto"
                                                 style="--gf-slot: {{ $slot }}; --gf-depth: {{ $depth }}; --gf-jr: {{ ($idx - 1) * 1.4 }}deg; z-index: {{ $idx + 1 }};">
                                                 @if ($hasImg)
-                                                    <img class="gf-sheet-art" src="{{ asset('storage/'.$sheet->file) }}" alt="{{ $sheet->title }}" loading="lazy">
+                                                    <img class="gf-sheet-art" src="{{ PortfolioPresenter::uploadUrl($sheet->file) }}" alt="{{ $sheet->title }}" loading="lazy">
                                                 @else
                                                     <span class="gf-lines" aria-hidden="true">
                                                         <i style="width:86%"></i><i style="width:92%"></i><i style="width:64%"></i><i style="width:88%"></i>
@@ -526,7 +526,7 @@
                                         <div class="portfolio-project-card-content">
                                             <div class="portfolio-card-thumbnail">
                                                 @if ($proj->file)
-                                                    <img class="portfolio-card-thumbnail-image" src="{{ asset('storage/'.$proj->file) }}" alt="Thumbnail {{ $proj->title }}" loading="lazy">
+                                                    <img class="portfolio-card-thumbnail-image" src="{{ PortfolioPresenter::uploadUrl($proj->file) }}" alt="Thumbnail {{ $proj->title }}" loading="lazy">
                                                 @else
                                                     <div style="width:100%;height:100%;display:grid;place-items:center;color:#93c5fd;font-family:var(--font-display);font-weight:700;">
                                                         {{ $proj->title }}
@@ -557,13 +557,13 @@
                                 @foreach ($certificates as $cert)
                                     @php $isPdf = $cert->file && str_ends_with(strtolower($cert->file), '.pdf'); @endphp
                                     <article class="portfolio-cert-card" role="button" tabindex="0"
-                                        data-cert-src="{{ $cert->file ? asset('storage/'.$cert->file) : '' }}"
+                                        data-cert-src="{{ PortfolioPresenter::uploadUrl($cert->file) ?? '' }}"
                                         data-cert-title="{{ $cert->title }}"
                                         data-cert-url="{{ $cert->link }}"
                                         data-cert-pdf="{{ $isPdf ? '1' : '0' }}">
                                         <div class="portfolio-cert-preview {{ $cert->file && ! $isPdf ? '' : 'portfolio-cert-preview--dark' }}">
                                             @if ($cert->file && ! $isPdf)
-                                                <img class="portfolio-cert-preview-image" src="{{ asset('storage/'.$cert->file) }}" alt="{{ $cert->title }}" loading="lazy">
+                                                <img class="portfolio-cert-preview-image" src="{{ PortfolioPresenter::uploadUrl($cert->file) }}" alt="{{ $cert->title }}" loading="lazy">
                                             @else
                                                 <span style="font-size:.75rem;color:#60a5fa;font-weight:700;text-transform:uppercase;">{{ $cert->period ?: 'Sertifikat' }}</span>
                                                 <div>
@@ -592,13 +592,13 @@
                                 @foreach ($achievements as $award)
                                     @php $isPdf = $award->file && str_ends_with(strtolower($award->file), '.pdf'); @endphp
                                     <article class="portfolio-cert-card" role="button" tabindex="0"
-                                        data-cert-src="{{ $award->file ? asset('storage/'.$award->file) : '' }}"
+                                        data-cert-src="{{ PortfolioPresenter::uploadUrl($award->file) ?? '' }}"
                                         data-cert-title="{{ $award->title }}"
                                         data-cert-url="{{ $award->link }}"
                                         data-cert-pdf="{{ $isPdf ? '1' : '0' }}">
                                         <div class="portfolio-cert-preview {{ $award->file && ! $isPdf ? '' : 'portfolio-cert-preview--dark' }}">
                                             @if ($award->file && ! $isPdf)
-                                                <img class="portfolio-cert-preview-image" src="{{ asset('storage/'.$award->file) }}" alt="{{ $award->title }}" loading="lazy">
+                                                <img class="portfolio-cert-preview-image" src="{{ PortfolioPresenter::uploadUrl($award->file) }}" alt="{{ $award->title }}" loading="lazy">
                                             @else
                                                 <span style="font-size:.75rem;color:#fbbf24;font-weight:700;text-transform:uppercase;">{{ $award->period ?: 'Achievement' }}</span>
                                                 <div>
@@ -631,7 +631,7 @@
                                         <div class="portfolio-skill-card-content">
                                             <div class="portfolio-skill-mark">
                                                 @if ($skill->file)
-                                                    <img class="portfolio-skill-logo" src="{{ asset('storage/'.$skill->file) }}" alt="{{ $skill->title }}" loading="lazy">
+                                                    <img class="portfolio-skill-logo" src="{{ PortfolioPresenter::uploadUrl($skill->file) }}" alt="{{ $skill->title }}" loading="lazy">
                                                 @elseif ($icon['src'])
                                                     <img class="portfolio-skill-logo {{ $icon['isLight'] ? 'is-light' : '' }}" src="{{ $icon['src'] }}" alt="" loading="lazy">
                                                 @else
@@ -784,7 +784,7 @@
                                     @php $isLiked = in_array($comment->id, $likedCommentIds, true); @endphp
                                     <article class="contact-comment-item">
                                         @if ($comment->avatar)
-                                            <img class="contact-comment-avatar" src="{{ asset('storage/'.$comment->avatar) }}" alt="{{ $comment->name }}" loading="lazy">
+                                            <img class="contact-comment-avatar" src="{{ PortfolioPresenter::uploadUrl($comment->avatar) }}" alt="{{ $comment->name }}" loading="lazy">
                                         @else
                                             <span class="contact-comment-avatar contact-comment-avatar-fallback">
                                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

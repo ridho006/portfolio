@@ -9,7 +9,7 @@
     <div class="admin-row">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
             @if ($item->file && ! str_ends_with(strtolower($item->file), '.pdf'))
-                <img src="{{ asset('storage/'.$item->file) }}" alt="{{ $item->title }}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none;">
+                <img src="{{ \App\Support\PortfolioPresenter::uploadUrl($item->file) }}" alt="{{ $item->title }}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none;">
             @endif
             <div style="min-width:0;">
                 <h3 style="margin:0 0 4px;font-size:1.05rem;">{{ $item->title }}</h3>

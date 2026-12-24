@@ -35,7 +35,7 @@
         <label for="prof-photo">Foto Profil (maks. 2 MB — tampil di Kartu Lanyard & About Me)</label>
         <input id="prof-photo" type="file" name="photo" accept="image/png,image/jpeg,image/webp">
         @if ($profile->photo)
-            <img src="{{ asset('storage/'.$profile->photo) }}" alt="Foto profil" style="width:96px;height:96px;object-fit:cover;border-radius:12px;margin-top:8px;">
+            <img src="{{ \App\Support\PortfolioPresenter::uploadUrl($profile->photo) }}" alt="Foto profil" style="width:96px;height:96px;object-fit:cover;border-radius:12px;margin-top:8px;">
         @endif
     </div>
 

@@ -61,7 +61,7 @@
                 <div class="border-glow-inner">
                     <div class="project-detail-preview">
                         @if ($project->file)
-                            <img src="{{ asset('storage/'.$project->file) }}" alt="Tampilan {{ $project->title }}">
+                            <img src="{{ PortfolioPresenter::uploadUrl($project->file) }}" alt="Tampilan {{ $project->title }}">
                         @else
                             <div class="project-detail-preview-placeholder">
                                 <div class="project-detail-preview-window">

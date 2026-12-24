@@ -1,0 +1,32 @@
+.git
+.env
+.env.*
+!.env.example
+.phpunit.cache
+.phpunit.result.cache
+node_modules
+public/build
+public/hot
+storage/logs
+tests
+vendor
+*** Add File: C:\laragon\www\ridho-portfolio\vercel.json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "container",
+  "services": {
+    "app": {
+      "root": ".",
+      "entrypoint": "Dockerfile",
+      "runtime": "container"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}
