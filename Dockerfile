@@ -1,7 +1,7 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl pdo_mysql zip
+    && install-php-extensions intl pdo_pgsql zip
 
 WORKDIR /app
 
@@ -55,7 +55,7 @@ ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    DB_CONNECTION=mysql \
+    DB_CONNECTION=pgsql \
     CACHE_STORE=database \
     SESSION_DRIVER=database \
     QUEUE_CONNECTION=sync \

@@ -19,4 +19,4 @@ Butuh PHP 8.2+ dan Composer. Database default: SQLite.
 - .env: APP_ENV=production, APP_DEBUG=false, APP_URL=https://domainmu, SESSION_SECURE_COOKIE=true
 - `composer install --no-dev -o`, `php artisan migrate --seed --force`, `php artisan storage:link`, `php artisan optimize`
 - Pakai HTTPS. Folder `storage` dan `bootstrap/cache` (serta `database` kalau SQLite) harus bisa ditulis.
-- Mau MySQL? Ganti DB_CONNECTION dan kredensialnya di .env.
+- Database production menggunakan PostgreSQL Supabase. Isi variabel `DB_*` dari Connection Pooler dan `DB_DIRECT_*` dari Direct Connection.
