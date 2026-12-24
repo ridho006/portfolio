@@ -260,9 +260,9 @@
                                 {{ $nameParts[0] ?? $profile->name }}@if (isset($nameParts[1]))<br>{{ $nameParts[1] }}@endif
                             </span>
                         </h2>
-                        <a href="#Contact" class="about-action about-action-primary">
+                        <a href="https://drive.google.com/file/d/1iHig_4bnWY6fyIsYAMjaRnQkWrk9XgUJ/view?usp=sharing" class="about-action about-action-primary">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-                            <span>Hubungi Saya</span>
+                            <span>CV Saya</span>
                         </a>
                     </div>
 
@@ -513,7 +513,7 @@
                         </button>
                         <button type="button" class="portfolio-tab-btn" data-tab="skills" role="tab" aria-selected="false">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
-                            <span>Tech Stack</span>
+                            <span>Stack & Tools</span>
                         </button>
                     </div>
 
@@ -620,7 +620,7 @@
                         @endif
                     </div>
 
-                    {{-- Tab 4: Tech Stack --}}
+                    {{-- Tab 4: Stack & Tools --}}
                     <div class="portfolio-tab-panel" data-tab-panel="skills">
                         <div class="portfolio-skills-grid">
                             @foreach ($skills as $skill)

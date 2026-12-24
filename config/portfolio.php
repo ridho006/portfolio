@@ -62,7 +62,7 @@ return [
             ],
         ],
         'skills' => [
-            'label' => 'Tech Stack',
+            'label' => 'Stack & Tools',
             'mimes' => 'jpg,jpeg,png,webp,svg',
             'fields' => [
                 'title' => 'Nama teknologi',
