@@ -41,3 +41,24 @@ Route::middleware('auth')->prefix('admin')->controller(AdminController::class)->
         Route::delete('/{type}/{item}', 'destroy')->name('items.destroy');
     });
 });
+
+
+use Illuminate\Support\Facades\DB;
+
+Route::get('/cek-sistem', function () {
+    try {
+        DB::connection()->getPdo();
+        $dbStatus = 'TERHUBUNG (' . DB::connection()->getDatabaseName() . ')';
+    } catch (\Throwable $e) {
+        $dbStatus = 'GAGAL: ' . $e->getMessage();
+    }
+
+    return response()->json([
+        'app_env' => config('app.env'),
+        'r2_key' => config('filesystems.disks.r2.key') ? 'TERBACA' : 'KOSONG',
+        'r2_secret' => config('filesystems.disks.r2.secret') ? 'TERBACA' : 'KOSONG',
+        'r2_bucket' => config('filesystems.disks.r2.bucket') ?: 'KOSONG',
+        'r2_endpoint' => config('filesystems.disks.r2.endpoint') ?: 'KOSONG',
+        'supabase_db' => $dbStatus,
+    ]);
+});
