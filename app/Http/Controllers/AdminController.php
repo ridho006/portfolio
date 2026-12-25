@@ -9,7 +9,9 @@ use App\Models\Profile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class AdminController extends Controller
 {
@@ -161,15 +163,40 @@ class AdminController extends Controller
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
+     *
+     * @throws \Illuminate\Validation\ValidationException
      */
     private function upload(Request $request, array $data, string $key, ?string $old): array
     {
         $valid = isset($data[$key]);
         unset($data[$key]);
         if ($valid) {
-            $data[$key] = $request->file($key)->store('uploads', $this->uploadsDisk());
+            $disk = $this->uploadsDisk();
+
+            try {
+                $stored = $request->file($key)->store('uploads', $disk);
+            } catch (Throwable $e) {
+                report($e);
+
+                throw ValidationException::withMessages([
+                    $key => 'Gagal mengunggah file ke storage ('.$disk.'): '.$e->getMessage(),
+                ]);
+            }
+
+            if ($stored === false) {
+                throw ValidationException::withMessages([
+                    $key => 'Gagal menyimpan file ke storage ('.$disk.'). Periksa konfigurasi environment storage.',
+                ]);
+            }
+
+            $data[$key] = $stored;
+
             if ($old) {
-                Storage::disk($this->uploadsDisk())->delete($old);
+                try {
+                    Storage::disk($disk)->delete($old);
+                } catch (Throwable $e) {
+                    report($e);
+                }
             }
         }
 
