@@ -177,9 +177,13 @@ class AdminController extends Controller
                 $stored = $request->file($key)->store('uploads', $disk);
             } catch (Throwable $e) {
                 report($e);
+                $details = collect([$e->getMessage(), $e->getPrevious()?->getMessage(), $e->getPrevious()?->getPrevious()?->getMessage()])
+                    ->filter()
+                    ->unique()
+                    ->implode(' | ');
 
                 throw ValidationException::withMessages([
-                    $key => 'Gagal mengunggah file ke storage ('.$disk.'): '.$e->getMessage(),
+                    $key => 'Gagal mengunggah file ke storage ('.$disk.'): '.$details,
                 ]);
             }
 
