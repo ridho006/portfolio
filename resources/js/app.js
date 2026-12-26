@@ -872,8 +872,11 @@ const mountLanyard = async () => {
     ]);
 
     const root = createRoot(container);
-    root.render(
-        React.createElement(Lanyard, {
+    const mobileQuery = window.matchMedia('(max-width: 1023px)');
+
+    const getLanyardProps = () => {
+        const isCompact = mobileQuery.matches;
+        return {
             frontImage: artwork.front,
             backImage: artwork.back,
             imageFit: 'cover',
@@ -881,11 +884,11 @@ const mountLanyard = async () => {
             orientation: 'portrait',
             finish: 'glossy',
             cornerRadius: 0.24,
-            size: 0.67,
-            anchor: 'right',
-            strapLength: 0.55,
+            size: isCompact ? 0.63 : 0.64,
+            anchor: isCompact ? 'center' : 'right',
+            strapLength: isCompact ? 0.36 : 0.45,
             strapColor: '#121316',
-            strapWidth: 0.72,
+            strapWidth: isCompact ? 0.68 : 0.72,
             metal: 'silver',
             gravity: 1,
             damping: 0.58,
@@ -893,9 +896,21 @@ const mountLanyard = async () => {
             breeze: 0.22,
             interactive: true,
             intro: true,
+            bottomBleed: isCompact ? 0 : 220,
             className: 'lanyard-viewport',
-        })
-    );
+        };
+    };
+
+    const renderLanyard = () => {
+        root.render(React.createElement(Lanyard, getLanyardProps()));
+    };
+
+    renderLanyard();
+    if (typeof mobileQuery.addEventListener === 'function') {
+        mobileQuery.addEventListener('change', renderLanyard);
+    } else if (typeof mobileQuery.addListener === 'function') {
+        mobileQuery.addListener(renderLanyard);
+    }
 };
 
 if (document.readyState === 'loading') {

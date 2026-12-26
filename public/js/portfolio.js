@@ -492,7 +492,9 @@
         const activeBtn = tabBar?.querySelector('.portfolio-tab-btn.is-active');
         if (activeBtn && tabIndicator) {
             tabIndicator.style.left = `${activeBtn.offsetLeft}px`;
+            tabIndicator.style.top = `${activeBtn.offsetTop}px`;
             tabIndicator.style.width = `${activeBtn.offsetWidth}px`;
+            tabIndicator.style.height = `${activeBtn.offsetHeight}px`;
         }
     };
 
